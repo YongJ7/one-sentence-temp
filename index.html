@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#fff1dc">
+<title>한 문장, 다른 온도</title>
+<meta name="description" content="같은 뜻이어도 관계와 톤에 따라 말의 온도는 달라져요. 6가지 상황에 관계 4단계와 톤 2가지를 골라, 같은 의미가 어떻게 달라지는지 색온도와 타이포로 체감하는 인터랙티브 실험. 무로그인, 외부 전송 없음.">
+<link rel="canonical" href="https://yongj7.github.io/one-sentence-temp/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="한 문장, 다른 온도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="한 문장, 다른 온도">
+<meta property="og:description" content="'미안하지만 지금은 어려워.' vs '지금은 어려워.' 같은 뜻, 다른 온도. 관계 4단계와 톤 2가지로 말의 온도를 체감해 보세요.">
+<meta property="og:url" content="https://yongj7.github.io/one-sentence-temp/">
+<meta property="og:image" content="https://yongj7.github.io/one-sentence-temp/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="왼쪽 따뜻한 36.5°의 '미안하지만 지금은 어려워.'와 오른쪽 서늘한 21.0°의 '지금은 어려워.'가 나란히 놓인 '한 문장, 다른 온도' 표지">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="한 문장, 다른 온도">
+<meta name="twitter:description" content="'미안하지만 지금은 어려워.' vs '지금은 어려워.' 같은 뜻, 다른 온도. 관계 4단계와 톤 2가지로 말의 온도를 체감해 보세요.">
+<meta name="twitter:image" content="https://yongj7.github.io/one-sentence-temp/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --serif:"Nanum Myeongjo","AppleMyungjo","Noto Serif KR","Batang","Malgun Gothic",serif;
+  --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;
+  font-family:var(--sans);color:var(--ink);background:#f6efe5;
+  word-break:keep-all;overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  --ink:#33241a; --ink-2:#6b5644; --accent:#a8530a; --accent-strong:#8f4508; --on-accent:#fffaf2;
+  --accent-tint:rgba(168,83,10,.10); --line:rgba(168,83,10,.22);
+  --card:rgba(255,253,248,.90); --card-2:rgba(255,253,248,.64);
+  --script-bg:rgba(255,251,244,.62);
+  --shadow:rgba(140,70,10,.38);
+  --hw:600; --hls:.005em; --hlh:1.46; --radius:30px;
+  --toast-bg:#3a2817;
+  transition:color .55s ease;
+}
+body[data-tone="clear"]{
+  --ink:#142338; --ink-2:#465a72; --accent:#0d5a86; --accent-strong:#0b5480; --on-accent:#f6fbff;
+  --accent-tint:rgba(13,90,134,.10); --line:rgba(13,90,134,.24);
+  --card:rgba(255,255,255,.90); --card-2:rgba(255,255,255,.62);
+  --script-bg:rgba(255,255,255,.58);
+  --shadow:rgba(16,60,95,.34);
+  --hw:800; --hls:-.025em; --hlh:1.28; --radius:16px;
+  --toast-bg:#0f2338;
+}
+body[data-tone="soft"][data-rel="friend"]{--radius:26px;--hls:.008em}
+body[data-tone="soft"][data-rel="stranger"]{--radius:22px;--hls:.012em}
+body[data-tone="soft"][data-rel="formal"]{--radius:18px;--hls:.016em}
+body[data-tone="clear"][data-rel="friend"]{--radius:14px;--hls:-.022em}
+body[data-tone="clear"][data-rel="stranger"]{--radius:12px;--hls:-.018em}
+body[data-tone="clear"][data-rel="formal"]{--radius:10px;--hls:-.014em}
+
+/* ── 배경: 말의 온도 레이어 ─────────────────────────── */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg-layer{position:absolute;inset:0;transition:opacity .65s ease}
+.bg-warm{background:radial-gradient(130% 85% at 12% 0%,#fffbf2 0%,#fff0db 40%,#ffdcb2 100%);opacity:0}
+.bg-cool{background:radial-gradient(130% 85% at 88% 0%,#f9fcff 0%,#e7eff9 40%,#c8daec 100%);opacity:0}
+.bg-pale{background:#fffdf8;opacity:0;transition:opacity .65s ease}
+body[data-tone="soft"] .bg-warm{opacity:1}
+body[data-tone="clear"] .bg-cool{opacity:1}
+body[data-rel="friend"] .bg-pale{opacity:.16}
+body[data-rel="stranger"] .bg-pale{opacity:.32}
+body[data-rel="formal"] .bg-pale{opacity:.48}
+body[data-tone="clear"][data-rel="friend"] .bg-pale{background:#ffffff;opacity:.14}
+body[data-tone="clear"][data-rel="stranger"] .bg-pale{background:#ffffff;opacity:.30}
+body[data-tone="clear"][data-rel="formal"] .bg-pale{background:#ffffff;opacity:.46}
+
+/* ── 레이아웃 ─────────────────────────────────────── */
+.app{width:100%;max-width:440px;margin:0 auto;padding:16px 18px 44px;padding-top:max(16px,env(safe-area-inset-top))}
+button{font-family:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.top{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none;box-shadow:0 12px 24px -14px var(--accent);transition:background-color .55s ease,color .55s ease,border-radius .55s ease,box-shadow .55s ease}
+.logo svg{width:23px;height:23px}
+.top h1{font-family:var(--serif);font-size:24px;line-height:1.16;margin:0;font-weight:800;letter-spacing:-.02em;transition:letter-spacing .55s ease}
+.tagline{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-2);transition:color .55s ease}
+.intro{margin:0 2px 2px;font-size:12.5px;line-height:1.52;color:var(--ink-2);text-wrap:pretty;transition:color .55s ease}
+.intro strong{color:var(--ink);font-weight:700}
+
+.block{margin-top:12px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
+.sec-head h2{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.step{width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:800;display:inline-grid;place-items:center;flex:none;font-variant-numeric:tabular-nums;transition:background-color .55s ease,color .55s ease}
+.hint{font-size:11.5px;color:var(--ink-2);white-space:nowrap}
+
+/* 1 · 상황 칩 */
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.scene{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left;padding:7px 12px 8px;min-height:46px;border-radius:16px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);cursor:pointer;transition:background-color .4s ease,border-color .4s ease,box-shadow .4s ease,transform .15s ease,border-radius .55s ease}
+.scene:active{transform:scale(.98)}
+.scene-no{font-size:9.5px;line-height:1.2;font-weight:700;letter-spacing:.05em;color:var(--ink-2);font-variant-numeric:tabular-nums;transition:color .35s ease}
+.scene-cat{font-size:14px;line-height:1.3;font-weight:800;letter-spacing:-.01em;color:var(--ink);transition:color .35s ease}
+.scene.is-on{background:var(--accent);border-color:var(--accent);box-shadow:0 12px 22px -14px var(--accent)}
+.scene.is-on .scene-cat{color:var(--on-accent)}
+.scene.is-on .scene-no{color:var(--on-accent)}
+
+/* 2 · 관계·톤 */
+.axis-row{display:flex;align-items:center;gap:10px}
+.axis-row + .axis-row{margin-top:8px}
+.axis-label{flex:none;width:34px;font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--ink-2)}
+.seg{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--script-bg);border:1px solid var(--line);transition:background-color .55s ease,border-color .55s ease}
+.seg-grid{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:20px}
+.seg-grid button{border-radius:13px;padding:8px 4px;font-size:13.5px;line-height:1.25;white-space:nowrap}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink-2);font-size:13.5px;font-weight:700;letter-spacing:-.01em;padding:7px 6px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background-color .35s ease,color .35s ease,box-shadow .35s ease}
+.seg button[aria-checked="true"]{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 16px -12px var(--accent)}
+.seg button:not([aria-checked="true"]):active{background:var(--accent-tint)}
+.axis-note{margin:7px 2px 0;font-size:11.5px;line-height:1.48;color:var(--ink-2);text-wrap:pretty}
+
+/* 온도 게이지 */
+.gauge-block{margin-top:10px;padding:9px 14px 7px;border-radius:18px;background:var(--card-2);border:1px solid var(--line);transition:background-color .55s ease,border-color .55s ease,border-radius .55s ease}
+.gauge-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gauge-cap{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--ink-2);white-space:nowrap}
+.gauge-val{display:flex;align-items:baseline;gap:6px;font-size:12px;font-weight:600;color:var(--ink-2);min-width:0;text-align:right}
+.gauge-val strong{font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;transition:color .55s ease}
+.gauge{position:relative;height:24px;margin-top:4px}
+.gauge-track{position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;border-radius:999px;background:linear-gradient(90deg,#2f6596 0%,#83abc9 30%,#e9c68e 62%,#dd8526 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.gauge-dots{position:absolute;inset:0;pointer-events:none}
+.gauge-dots i{position:absolute;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(255,255,255,.8)}
+.gauge-dots i:nth-child(1){left:5.36%}
+.gauge-dots i:nth-child(2){left:12.50%}
+.gauge-dots i:nth-child(3){left:21.43%}
+.gauge-dots i:nth-child(4){left:32.14%}
+.gauge-dots i:nth-child(5){left:42.86%}
+.gauge-dots i:nth-child(6){left:57.14%}
+.gauge-dots i:nth-child(7){left:71.43%}
+.gauge-dots i:nth-child(8){left:87.50%}
+.gauge-knob{position:absolute;top:50%;left:87.5%;width:22px;height:22px;margin-top:-11px;transform:translateX(-50%);border-radius:50%;background:#fff;border:4px solid var(--accent);box-shadow:0 4px 10px rgba(0,0,0,.20);transition:left .55s cubic-bezier(.22,.8,.25,1),border-color .55s ease}
+.gauge-ends{display:flex;justify-content:space-between;margin-top:-2px;font-size:11px;font-weight:600;color:var(--ink-2)}
+
+/* 결과 카드 (히어로) */
+.hero{position:relative;margin-top:10px;padding:12px 18px 12px 20px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);box-shadow:0 24px 48px -30px var(--shadow);overflow:hidden;transition:border-radius .55s ease,background-color .55s ease,border-color .55s ease,box-shadow .55s ease}
+.hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);transition:background-color .55s ease}
+.hero-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seed{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.4;color:var(--ink-2);min-width:0}
+.seed em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--accent-strong);background:var(--accent-tint);border-radius:6px;padding:2.5px 6px;white-space:nowrap;flex:none;transition:color .55s ease,background-color .55s ease}
+.seed b{font-weight:600;color:var(--ink-2)}
+.hero-scene{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--accent-strong);background:var(--accent-tint);border-radius:999px;padding:3px 8px;white-space:nowrap;flex:none}
+.hero-sentence{margin:10px 0 8px;font-size:clamp(24px,6.8vw,28px);font-weight:var(--hw);letter-spacing:var(--hls);line-height:var(--hlh);color:var(--ink);text-wrap:balance;transition:color .55s ease}
+.hero-note{margin:0;font-size:12.5px;line-height:1.62;color:var(--ink-2)}
+.hero-note b{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--accent-strong);background:var(--accent-tint);border-radius:6px;padding:2px 6px;margin-right:5px;vertical-align:1px;white-space:nowrap}
+.hero-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.copy-btn{display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 12px 22px -14px var(--accent);transition:transform .15s ease,background-color .55s ease,color .55s ease,box-shadow .55s ease}
+.copy-btn svg{width:16px;height:16px;flex:none}
+.copy-btn:active{transform:scale(.97)}
+.hero-count{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--ink-2);font-variant-numeric:tabular-nums}
+@keyframes swapIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hero-sentence.swap,.hero-note.swap{animation:swapIn .36s cubic-bezier(.22,.8,.25,1)}
+
+/* 3 · 다른 말투 */
+.vars{display:flex;flex-direction:column;gap:8px}
+.var{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);cursor:pointer;transition:background-color .35s ease,border-color .35s ease,box-shadow .35s ease,transform .15s ease,border-radius .55s ease}
+.var:active{transform:scale(.99)}
+.var[aria-pressed="true"]{background:var(--card);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 14px 24px -22px var(--shadow)}
+.var-radio{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink-2);flex:none;margin-top:2px;display:grid;place-items:center;transition:border-color .3s ease}
+.var-radio::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.var[aria-pressed="true"] .var-radio{border-color:var(--accent)}
+.var[aria-pressed="true"] .var-radio::after{transform:scale(1)}
+.var-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.var-text{font-size:15px;font-weight:700;line-height:1.42;letter-spacing:-.01em;color:var(--ink)}
+.var-note{font-size:12px;line-height:1.48;color:var(--ink-2)}
+
+/* 마지막 훅 */
+.hook{margin-top:22px;padding:18px 16px 16px;border-radius:22px;background:var(--card-2);border:1px solid var(--line);transition:background-color .55s ease,border-color .55s ease,border-radius .55s ease}
+.hook-kicker{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--accent-strong);background:var(--accent-tint);border-radius:999px;padding:3.5px 9px}
+.hook h2{font-family:var(--serif);font-size:20px;line-height:1.3;margin:9px 0 4px;letter-spacing:-.01em;color:var(--ink)}
+.hook-sub{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.q-top{display:flex;align-items:center;justify-content:space-between;margin-top:15px}
+.q-dots{display:flex;gap:5px}
+.q-dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background-color .3s ease}
+.q-dots i.on{background:var(--accent)}
+.q-count{font-size:11.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.q-text{margin:10px 0;font-size:15px;font-weight:800;line-height:1.45;letter-spacing:-.01em;color:var(--ink)}
+.q-opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .25s ease,transform .15s ease,background-color .3s ease}
+.opt:active{transform:scale(.99)}
+.opt:hover{border-color:var(--accent)}
+.opt-tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--ink-2)}
+.opt-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,#999)}
+.opt[data-c="soft"]{--dot:#d9822b}
+.opt[data-c="clear"]{--dot:#2f7aa8}
+.opt-text{font-size:14.5px;font-weight:600;line-height:1.45;letter-spacing:-.01em;color:var(--ink)}
+
+.res{margin-top:16px}
+.res-cap{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--accent-strong);background:var(--accent-tint);border-radius:999px;padding:3.5px 9px}
+.res-main{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.res-deg{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.res-name{font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.res-line{margin:6px 0 12px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.res-tally{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tally-bar{flex:1;height:8px;border-radius:999px;background:rgba(70,120,160,.22);overflow:hidden;position:relative}
+.tally-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#e8b463,#dd8526);transition:width .6s ease}
+.res-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ghost-btn{border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13.5px;font-weight:700;padding:11px 16px;border-radius:999px;cursor:pointer;transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+.ghost-btn:active{background:var(--accent-tint)}
+
+.foot{margin-top:26px;text-align:center;font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);max-width:calc(100vw - 32px);background:var(--toast-bg);color:#fff8ee;padding:11px 16px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:50;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}
+</style>
+</head>
+<body data-rel="close" data-tone="soft">
+<div class="bg" aria-hidden="true">
+  <div class="bg-layer bg-warm"></div>
+  <div class="bg-layer bg-cool"></div>
+  <div class="bg-layer bg-pale"></div>
+</div>
+
+<main class="app">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 8.5V15"/></svg>
+    </div>
+    <div>
+      <h1>한 문장, 다른 온도</h1>
+      <p class="tagline">같은 뜻이어도, 말의 온도는 달라져요.</p>
+    </div>
+  </header>
+
+  <p class="intro">같은 뜻도 관계와 말투에 따라 다르게 전달할 수 있어요. <strong>마음에 드는 표현을 골라 보세요.</strong></p>
+
+  <section class="block" aria-labelledby="h-scene">
+    <div class="sec-head">
+      <h2 id="h-scene"><span class="step" aria-hidden="true">1</span>어떤 상황을 말해볼까요?</h2>
+      <span class="hint">6가지 상황</span>
+    </div>
+    <div class="deck" id="deck" role="radiogroup" aria-labelledby="h-scene"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-axis">
+    <div class="sec-head">
+      <h2 id="h-axis"><span class="step" aria-hidden="true">2</span>누구에게, 어떤 온도로?</h2>
+      <span class="hint">두 번의 탭</span>
+    </div>
+    <div class="axis-row">
+      <span class="axis-label" id="lbl-rel">관계</span>
+      <div class="seg seg-grid" role="radiogroup" aria-labelledby="lbl-rel" id="segRel">
+        <button type="button" role="radio" data-v="close" aria-checked="true">친한 사이</button>
+        <button type="button" role="radio" data-v="friend" aria-checked="false" aria-label="적당히 친한 사이">적당히 친한</button>
+        <button type="button" role="radio" data-v="stranger" aria-checked="false">처음 보는 사람</button>
+        <button type="button" role="radio" data-v="formal" aria-checked="false" aria-label="격식 필요한 자리">격식·회사</button>
+      </div>
+    </div>
+    <div class="axis-row">
+      <span class="axis-label" id="lbl-tone">톤</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lbl-tone" id="segTone">
+        <button type="button" role="radio" data-v="soft" aria-checked="true">부드럽게</button>
+        <button type="button" role="radio" data-v="clear" aria-checked="false">분명하게</button>
+      </div>
+    </div>
+    <p class="axis-note">정답은 없어요. 관계별 말투는 예시 기준일 뿐이에요 — 친한 사이=반말 · 적당히 친한=해요체 · 처음 보는 사람=정중한 말 · 격식·회사=하십시오체.</p>
+  </section>
+
+  <section class="gauge-block" aria-label="지금 말의 온도">
+    <div class="gauge-top">
+      <span class="gauge-cap">지금 말의 온도</span>
+      <span class="gauge-val"><strong id="gaugeDeg">36.5°</strong><span id="gaugeWord">온돌처럼 포근한</span></span>
+    </div>
+    <div class="gauge" aria-hidden="true">
+      <div class="gauge-track"></div>
+      <div class="gauge-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="gauge-knob" id="gaugeKnob"></div>
+    </div>
+    <div class="gauge-ends" aria-hidden="true"><span>분명하게</span><span>부드럽게</span></div>
+  </section>
+
+  <article class="hero" aria-label="지금 온도의 문장">
+    <div class="hero-meta">
+      <span class="seed"><em>원뜻</em><b id="seedText">지금은 어렵다</b></span>
+      <span class="hero-scene" id="heroScene">거절</span>
+    </div>
+    <p class="hero-sentence" id="heroSentence" aria-live="polite"></p>
+    <p class="hero-note" id="heroNote"></p>
+    <div class="hero-foot">
+      <button class="copy-btn" id="copyBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.6"/><path d="M5 15V6.6A2.6 2.6 0 0 1 7.6 4H15"/></svg>
+        이 문장 복사
+      </button>
+      <span class="hero-count" id="heroCount">1 / 2</span>
+    </div>
+  </article>
+
+  <section class="block vars-block" aria-labelledby="h-vars">
+    <div class="sec-head">
+      <h2 id="h-vars"><span class="step" aria-hidden="true">3</span>이 온도의 다른 말투</h2>
+      <span class="hint">눌러서 바꿔 보세요</span>
+    </div>
+    <div class="vars" id="vars"></div>
+  </section>
+
+  <section class="hook" id="hook" aria-labelledby="h-hook">
+    <span class="hook-kicker">가볍게 한 번</span>
+    <h2 id="h-hook">같은 말, 당신은 어느 온도?</h2>
+    <p class="hook-sub">세 번만 탭하면, 당신의 기본 온도를 알려드려요.</p>
+
+    <div id="quizWrap">
+      <div class="q-top">
+        <div class="q-dots" id="qDots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="q-count" id="qCount">1 / 3</span>
+      </div>
+      <p class="q-text" id="qText"></p>
+      <div class="q-opts" id="qOpts"></div>
+    </div>
+
+    <div id="resultWrap" hidden></div>
+  </section>
+
+  <footer class="foot">무로그인 · 외부 전송 없음 · 기록은 이 브라우저에만 남아요</footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:20px">이 시안은 자바스크립트가 필요해요.</p></noscript>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── 온도 프로필 (관계 4단계 × 톤 2가지 = 8개) ──────── */
+  var PROFILES = {
+    "close-soft":     { deg: 36.5, word: "온돌처럼 포근한" },
+    "friend-soft":    { deg: 32.0, word: "봄볕처럼 다정한" },
+    "stranger-soft":  { deg: 28.0, word: "햇살처럼 공손한" },
+    "formal-soft":    { deg: 24.0, word: "찻잔처럼 차분한" },
+    "close-clear":    { deg: 21.0, word: "아침 공기처럼 맑은" },
+    "friend-clear":   { deg: 18.0, word: "산들바람처럼 담백한" },
+    "stranger-clear": { deg: 15.5, word: "유리처럼 또렷한" },
+    "formal-clear":   { deg: 13.5, word: "대리석처럼 단정한" }
+  };
+
+  /* ── 6가지 상황 × 4관계 × 2톤 × 2말투 (핵심 뜻은 모든 조합 동일) ── */
+  var SCENES = [
+    {
+      id: "refuse", no: "01", cat: "거절", meaning: "지금은 어렵다",
+      combos: {
+        "close-soft": [
+          { t: "미안하지만 지금은 어려워.", n: "「미안하지만」 한 마디 — 거절 앞에 세운 완충어." },
+          { t: "미안하지만 지금은 어려울 것 같아.", n: "「어려워」가 「어려울 것 같아」로 — 단정 대신 여지를 남겨요." }
+        ],
+        "close-clear": [
+          { t: "지금은 어려워.", n: "「미안하지만」 같은 완충어를 덜어낸 — 짧고 또렷한 한 마디." },
+          { t: "솔직히 지금은 어려워.", n: "「솔직히」 한 마디 — 에둘러 말하지 않고 분명하게." }
+        ],
+        "friend-soft": [
+          { t: "미안해요, 지금은 어려워요.", n: "「미안해요」 한 마디 — 가볍게 세운 해요체 완충어." },
+          { t: "미안해요, 지금은 어려울 것 같아요.", n: "「어려워요」가 「어려울 것 같아요」로 — 부드럽게 여지를 남겨요." }
+        ],
+        "friend-clear": [
+          { t: "지금은 어려워요.", n: "완충어를 덜어낸 — 짧고 또렷한 해요체." },
+          { t: "솔직히 지금은 어려워요.", n: "「솔직히」 한 마디 — 해요체로 더 분명하게." }
+        ],
+        "stranger-soft": [
+          { t: "죄송하지만 지금은 어려워요.", n: "「죄송하지만」 한 마디 — 처음 뵙는 사이의 공손한 완충어." },
+          { t: "죄송하지만 지금은 어려울 것 같아요.", n: "「어려워요」가 「어려울 것 같아요」로 — 한 겹 더 물러선 말끝." }
+        ],
+        "stranger-clear": [
+          { t: "지금은 어렵습니다.", n: "「어려워요」가 「어렵습니다」로 — 정중함을 지키며 또렷하게." },
+          { t: "죄송하지만 지금은 어렵습니다.", n: "「죄송하지만」을 앞세워 — 공손함은 더하고, 거절은 분명하게." }
+        ],
+        "formal-soft": [
+          { t: "죄송하지만 지금은 어려울 것 같습니다.", n: "「것 같습니다」로 끝 — 격식은 지키고 여지는 남긴 거절." },
+          { t: "죄송하지만 지금은 어려울 듯합니다.", n: "「것 같습니다」가 「듯합니다」로 — 더 짧게, 여지는 그대로." }
+        ],
+        "formal-clear": [
+          { t: "현재는 어렵습니다.", n: "「지금」이 「현재」로 — 격식 있는 자리의 단정한 한 마디." },
+          { t: "현재로서는 어렵습니다.", n: "「로서는」을 더해 — 지금이라는 시점을 더 분명하게." }
+        ]
+      }
+    },
+    {
+      id: "ask", no: "02", cat: "부탁", meaning: "이 내용을 확인해 달라",
+      combos: {
+        "close-soft": [
+          { t: "이 내용 좀 확인해 줄래?", n: "「좀」과 「줄래?」 — 가까운 사이의 편한 부탁." },
+          { t: "이 내용 좀 확인해 줄 수 있어?", n: "「줄래?」가 「줄 수 있어?」로 — 조금 더 조심스럽게 물어요." }
+        ],
+        "close-clear": [
+          { t: "이 내용 확인해 줘.", n: "「좀」을 덜어낸 — 군더더기 없이 곧장 부탁." },
+          { t: "이 내용 좀 확인해 줘.", n: "「좀」 하나 — 또렷한 부탁에 완충어를 살짝." }
+        ],
+        "friend-soft": [
+          { t: "이 내용 좀 확인해 줄래요?", n: "「줄래요?」 — 해요체로 가볍게 건네는 부탁." },
+          { t: "이 내용 좀 확인해 줄 수 있어요?", n: "「줄래요?」가 「줄 수 있어요?」로 — 한 뼘 조심스럽게." }
+        ],
+        "friend-clear": [
+          { t: "이 내용 확인해 줘요.", n: "「좀」을 덜어낸 — 해요체로 곧장 부탁." },
+          { t: "이 내용 좀 확인해 줘요.", n: "「좀」 하나 — 해요체 부탁에 완충어를 살짝." }
+        ],
+        "stranger-soft": [
+          { t: "이 내용을 확인해 주시겠어요?", n: "「해 주시겠어요?」 — 공손하게 묻는 부탁." },
+          { t: "이 내용을 확인해 주실 수 있을까요?", n: "「주시겠어요?」가 「주실 수 있을까요?」로 — 한 겹 더 완곡하게." }
+        ],
+        "stranger-clear": [
+          { t: "이 내용 확인 부탁드려요.", n: "「부탁드려요」 — 공손함을 담은 또렷한 요청." },
+          { t: "이 내용을 확인해 주세요.", n: "「을」을 갖춰 — 한결 더 정돈된 해요체 부탁." }
+        ],
+        "formal-soft": [
+          { t: "이 내용을 확인해 주시겠습니까?", n: "「주시겠습니까?」 — 격식 있는 자리의 공손한 부탁." },
+          { t: "이 내용을 확인해 주실 수 있으십니까?", n: "「주시겠습니까?」가 「주실 수 있으십니까?」로 — 한 겹 더 완곡하게." }
+        ],
+        "formal-clear": [
+          { t: "이 내용을 확인해 주십시오.", n: "「주십시오」로 끝 — 공손하되 요청은 또렷하게." },
+          { t: "이 내용 확인 부탁드립니다.", n: "「주십시오」가 「부탁드립니다」로 — 격식 있는 마무리." }
+        ]
+      }
+    },
+    {
+      id: "sorry", no: "03", cat: "사과", meaning: "답장이 늦은 것을 사과한다",
+      combos: {
+        "close-soft": [
+          { t: "답장이 늦어서 미안해.", n: "「늦어서 미안해」 — 가까운 사이의 편한 사과." },
+          { t: "답장이 늦어서 미안해~", n: "끝을 살짝 늘인 「미안해~」 — 같은 사과, 한결 말랑하게." }
+        ],
+        "close-clear": [
+          { t: "답장 늦어서 미안해.", n: "「답장이」가 「답장」으로 — 조사를 덜어 짧고 또렷하게." },
+          { t: "답장 늦어서 미안.", n: "「미안해」가 「미안」으로 — 말끝을 딱 닫아 담백하게." }
+        ],
+        "friend-soft": [
+          { t: "답장이 늦어서 미안해요.", n: "「미안해」가 「미안해요」로 — 해요체로 한 겹 공손하게." },
+          { t: "답장이 늦어서 정말 미안해요.", n: "「정말」 한 마디 — 미안한 마음을 더 진하게." }
+        ],
+        "friend-clear": [
+          { t: "답장 늦어서 미안해요.", n: "「답장이」가 「답장」으로 — 해요체로 짧고 또렷하게." },
+          { t: "답장이 늦었어요. 미안해요.", n: "「늦어서」가 「늦었어요」로 — 두 문장으로 또렷하게." }
+        ],
+        "stranger-soft": [
+          { t: "답장이 늦어서 죄송해요.", n: "「미안해요」가 「죄송해요」로 — 처음 뵙는 사이의 공손한 사과." },
+          { t: "답장이 늦어 죄송해요.", n: "「늦어서」가 「늦어」로 — 한결 간결한 사과." }
+        ],
+        "stranger-clear": [
+          { t: "답장이 늦어 죄송합니다.", n: "「늦어 죄송합니다」 — 한 문장으로 담백하게, 정중하게." },
+          { t: "답장이 늦었습니다. 죄송합니다.", n: "「늦었습니다. 죄송합니다」 — 두 문장으로, 격식 있게." }
+        ],
+        "formal-soft": [
+          { t: "답장이 늦어서 죄송합니다.", n: "「죄송해요」가 「죄송합니다」로 — 격식 있는 자리의 정중한 사과." },
+          { t: "답장이 늦어서 송구합니다.", n: "「죄송합니다」가 「송구합니다」로 — 한 겹 더 공손한 격식체." }
+        ],
+        "formal-clear": [
+          { t: "답장이 늦었습니다. 대단히 죄송합니다.", n: "「대단히」 한 마디 — 같은 사과에 무게를 더했어요." },
+          { t: "답장이 늦었습니다. 깊이 사과드립니다.", n: "「대단히 죄송합니다」가 「깊이 사과드립니다」로 — 더 격식 있는 마무리." }
+        ]
+      }
+    },
+    {
+      id: "thanks", no: "04", cat: "감사", meaning: "도와준 것에 감사한다",
+      combos: {
+        "close-soft": [
+          { t: "도와줘서 고마워.", n: "「도와줘서 고마워」 — 가까운 사이의 편한 감사." },
+          { t: "도와줘서 진짜 고마워!", n: "「진짜」 한 마디 — 감사가 더 크게 와닿아요." }
+        ],
+        "close-clear": [
+          { t: "도와준 것, 고마워.", n: "쉼표 하나로 끊어 — 도움을 짚어 주는 또렷한 감사." },
+          { t: "도와준 것, 고맙다.", n: "「고마워」가 「고맙다」로 — 힘 있고 또렷한 한 마디." }
+        ],
+        "friend-soft": [
+          { t: "도와줘서 고마워요.", n: "「고마워」가 「고마워요」로 — 해요체로 한 겹 부드럽게." },
+          { t: "도와줘서 참 고마워요.", n: "「참」 한 마디 — 마음이 더 진하게 전해져요." }
+        ],
+        "friend-clear": [
+          { t: "도와준 것, 고마워요.", n: "쉼표로 끊어 — 도움을 짚어 주는 또렷한 해요체 감사." },
+          { t: "도와준 것, 정말 고마워요.", n: "「정말」 한 마디 — 해요체로 진심을 더했어요." }
+        ],
+        "stranger-soft": [
+          { t: "도와주셔서 고마워요.", n: "「줘서」가 「주셔서」로 — 공손함을 담은 해요체 감사." },
+          { t: "도와주셔서 감사해요.", n: "「고마워요」가 「감사해요」로 — 한결 더 정중하게." }
+        ],
+        "stranger-clear": [
+          { t: "도와주셔서 고맙습니다.", n: "「고마워요」가 「고맙습니다」로 — 정중하고 또렷한 감사." },
+          { t: "도와주셔서 감사합니다.", n: "「고맙습니다」가 「감사합니다」로 — 더 격식 있는 한 마디." }
+        ],
+        "formal-soft": [
+          { t: "도와주셔서 대단히 감사합니다.", n: "「대단히」 한 마디 — 격식 있는 자리의 감사." },
+          { t: "도와주셔서 깊이 감사드립니다.", n: "「감사합니다」가 「감사드립니다」로 — 한 겹 더 공손하게." }
+        ],
+        "formal-clear": [
+          { t: "도와주신 데 대해 감사드립니다.", n: "「도와주셔서」가 「도와주신 데 대해」로 — 격식 있는 감사." },
+          { t: "도와주신 일에 깊이 감사드립니다.", n: "「깊이」 한 마디 — 감사에 무게를 더했어요." }
+        ]
+      }
+    },
+    {
+      id: "delay", no: "05", cat: "지연 안내", meaning: "전달이 늦어지고 있다",
+      combos: {
+        "close-soft": [
+          { t: "전달이 늦어지고 있어.", n: "「늦어지고 있어」 — 가까운 사이의 편한 안내." },
+          { t: "전달이 좀 늦어지고 있어.", n: "「좀」 하나 — 미안한 마음을 슬쩍 얹었어요." }
+        ],
+        "close-clear": [
+          { t: "지금 전달이 늦어지고 있어.", n: "「지금」을 앞세워 — 바로 이 순간의 일임을 또렷하게." },
+          { t: "지금, 전달이 늦어지고 있어.", n: "「지금」 뒤 쉼표 하나 — 멈춰서 짚어 주는 느낌." }
+        ],
+        "friend-soft": [
+          { t: "전달이 늦어지고 있어요.", n: "「있어」가 「있어요」로 — 해요체로 담백하게 안내." },
+          { t: "전달이 좀 늦어지고 있어요.", n: "「좀」 하나 — 해요체로 미안한 마음을 슬쩍 얹었어요." }
+        ],
+        "friend-clear": [
+          { t: "지금 전달이 늦어지고 있어요.", n: "「지금」을 앞세워 — 해요체로 또렷하게 안내." },
+          { t: "지금, 전달이 늦어지고 있어요.", n: "쉼표 하나 — 해요체로 멈춰서 짚어 주는 느낌." }
+        ],
+        "stranger-soft": [
+          { t: "전달이 조금 늦어지고 있어요.", n: "「좀」이 「조금」으로 — 한결 정중한 안내." },
+          { t: "전달이 다소 늦어지고 있어요.", n: "「조금」이 「다소」로 — 더 정돈된 안내." }
+        ],
+        "stranger-clear": [
+          { t: "전달이 늦어지고 있습니다.", n: "「있어요」가 「있습니다」로 — 격식 있고 분명한 안내." },
+          { t: "현재 전달이 늦어지고 있습니다.", n: "「현재」를 앞에 — 시점을 더 분명하게." }
+        ],
+        "formal-soft": [
+          { t: "전달이 다소 늦어지고 있습니다.", n: "「조금」이 「다소」로 — 격식 있는 자리의 완곡한 안내." },
+          { t: "전달이 다소 지연되고 있습니다.", n: "「늦어지고」가 「지연되고」로 — 격식 있는 자리의 표현." }
+        ],
+        "formal-clear": [
+          { t: "현재 전달이 지연되고 있습니다.", n: "「현재」와 「지연」 — 격식 있는 자리의 분명한 안내." },
+          { t: "현재, 전달이 지연되고 있습니다.", n: "「현재」 뒤 쉼표 하나 — 시점을 앞세워 더 또렷하게." }
+        ]
+      }
+    },
+    {
+      id: "reschedule", no: "06", cat: "일정 변경", meaning: "일정을 변경해 달라",
+      combos: {
+        "close-soft": [
+          { t: "일정 좀 바꿔 줄래?", n: "「바꿔 줄래?」 — 가까운 사이의 말랑한 부탁." },
+          { t: "일정 좀 바꿔 줄 수 있어?", n: "「줄래?」가 「줄 수 있어?」로 — 조금 더 조심스럽게 물어요." }
+        ],
+        "close-clear": [
+          { t: "일정 바꿔 줘.", n: "「좀」을 덜어낸 — 곧장, 또렷하게." },
+          { t: "일정 좀 바꿔 줘.", n: "「좀」 하나로 — 분명하되 딱딱함은 덜어요." }
+        ],
+        "friend-soft": [
+          { t: "일정 좀 바꿔 줄래요?", n: "「줄래요?」 — 해요체로 말랑하게 건네는 부탁." },
+          { t: "일정 좀 바꿔 줄 수 있어요?", n: "「줄래요?」가 「줄 수 있어요?」로 — 한 뼘 조심스럽게." }
+        ],
+        "friend-clear": [
+          { t: "일정 바꿔 줘요.", n: "「좀」을 덜어낸 — 해요체로 곧장, 또렷하게." },
+          { t: "일정 좀 바꿔 줘요.", n: "「좀」 하나 — 해요체로 딱딱함을 덜어요." }
+        ],
+        "stranger-soft": [
+          { t: "일정을 변경해 주시겠어요?", n: "「변경해 주시겠어요?」 — 공손하게 묻는 부탁." },
+          { t: "일정을 변경해 주실 수 있을까요?", n: "「주시겠어요?」가 「주실 수 있을까요?」로 — 한 겹 더 완곡하게." }
+        ],
+        "stranger-clear": [
+          { t: "일정 변경 부탁드려요.", n: "「부탁드려요」 — 공손함을 담은 또렷한 요청." },
+          { t: "일정을 변경해 주세요.", n: "「을」을 갖춰 — 한결 더 정돈된 해요체 부탁." }
+        ],
+        "formal-soft": [
+          { t: "일정을 변경해 주시겠습니까?", n: "「주시겠습니까?」 — 격식 있는 자리의 공손한 부탁." },
+          { t: "일정을 변경해 주실 수 있으십니까?", n: "「주시겠습니까?」가 「주실 수 있으십니까?」로 — 한 겹 더 완곡하게." }
+        ],
+        "formal-clear": [
+          { t: "일정을 변경해 주십시오.", n: "「주십시오」로 끝 — 공손하되 요청은 또렷하게." },
+          { t: "일정 변경을 부탁드립니다.", n: "「주십시오」가 「부탁드립니다」로 — 격식 있는 마무리." }
+        ]
+      }
+    }
+  ];
+
+  /* ── 훅: 같은 말, 당신은 어느 온도? ───────────────── */
+  var QUIZ = [
+    { q: "거절해야 할 때, 내 입에서 더 자주 나오는 말은?",
+      soft: "죄송하지만 지금은 어렵습니다.", clear: "지금은 어렵습니다." },
+    { q: "부탁해야 할 때, 내가 건네는 말은?",
+      soft: "이 내용을 확인해 주시겠어요?", clear: "이 내용을 확인해 주세요." },
+    { q: "일정을 바꿔야 할 때, 내 표현은?",
+      soft: "일정을 변경해 주시겠어요?", clear: "일정을 변경해 주세요." }
+  ];
+  var RESULTS = {
+    3: { deg: "36.5°", name: "온돌형", line: "어떤 말도 한 겹 부드럽게 안아서 건네요." },
+    2: { deg: "27.5°", name: "봄볕형", line: "기본은 다정하게, 필요할 땐 또렷하게 말해요." },
+    1: { deg: "21.0°", name: "아침 공기형", line: "담백하고 분명하게, 대신 차갑지 않게." },
+    0: { deg: "15.0°", name: "유리형", line: "에둘러 말하지 않아요. 뜻이 또렷하게 닿아요." }
+  };
+  var STORE_KEY = "one-sentence-temp-quiz-v1";
+
+  var state = { scene: 0, rel: "close", tone: "soft", varIdx: 0 };
+  var quizState = { step: 0, soft: 0, saved: null };
+
+  function $(sel, el){ return (el || document).querySelector(sel); }
+  function keyOf(rel, tone){ return rel + "-" + tone; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  var deck = $("#deck"), varsEl = $("#vars"), toastEl = $("#toast");
+
+  /* ── 배경/테마 ───────────────────────────────────── */
+  function applyTheme(){
+    document.body.dataset.rel = state.rel;
+    document.body.dataset.tone = state.tone;
+  }
+
+  /* ── 1 · 문장 덱 ──────────────────────────────────── */
+  function renderDeck(){
+    deck.innerHTML = SCENES.map(function(s, i){
+      return '<button class="scene" type="button" role="radio" aria-checked="false" data-i="' + i + '">' +
+        '<span class="scene-no">' + esc(s.no) + '</span>' +
+        '<span class="scene-cat">' + esc(s.cat) + '</span>' +
+      '</button>';
+    }).join("");
+    syncDeck();
+  }
+  function syncDeck(){
+    var btns = deck.querySelectorAll(".scene");
+    for (var i = 0; i < btns.length; i++){
+      var on = (i === state.scene);
+      btns[i].classList.toggle("is-on", on);
+      btns[i].setAttribute("aria-checked", on ? "true" : "false");
+      btns[i].tabIndex = on ? 0 : -1;
+    }
+  }
+
+  /* ── 2 · 관계/톤 세그먼트 ─────────────────────────── */
+  function syncSeg(){
+    var relBtns = document.querySelectorAll("#segRel button");
+    var toneBtns = document.querySelectorAll("#segTone button");
+    relBtns.forEach(function(b){ var on = b.dataset.v === state.rel; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+    toneBtns.forEach(function(b){ var on = b.dataset.v === state.tone; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+  }
+
+  /* ── 현재 조합과 변주 ─────────────────────────────── */
+  function current(){
+    var s = SCENES[state.scene];
+    var k = keyOf(state.rel, state.tone);
+    var list = s.combos[k];
+    var idx = Math.min(state.varIdx, list.length - 1);
+    return { s: s, k: k, list: list, idx: idx, v: list[idx], p: PROFILES[k] };
+  }
+
+  function pulse(el){
+    el.classList.remove("swap");
+    void el.offsetWidth;
+    el.classList.add("swap");
+  }
+
+  function renderHero(animate){
+    var c = current();
+    $("#seedText").textContent = c.s.meaning;
+    $("#heroScene").textContent = c.s.cat;
+    var hs = $("#heroSentence"), hn = $("#heroNote");
+    hs.textContent = c.v.t;
+    hn.innerHTML = '<b>온도 포인트</b>' + esc(c.v.n);
+    $("#heroCount").textContent = (c.idx + 1) + " / " + c.list.length;
+    $("#gaugeDeg").textContent = c.p.deg.toFixed(1) + "°";
+    $("#gaugeWord").textContent = c.p.word;
+    var pos = (c.p.deg - 12) / (40 - 12) * 100;
+    $("#gaugeKnob").style.left = pos.toFixed(2) + "%";
+    document.body.dataset.temp = String(c.p.deg);
+    if (animate){ pulse(hs); pulse(hn); }
+  }
+
+  function renderVars(){
+    var c = current();
+    varsEl.innerHTML = c.list.map(function(v, i){
+      var on = (i === c.idx);
+      return '<button class="var" type="button" data-i="' + i + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="var-radio" aria-hidden="true"></span>' +
+        '<span class="var-body"><span class="var-text">' + esc(v.t) + '</span>' +
+        '<span class="var-note">' + esc(v.n) + '</span></span>' +
+      '</button>';
+    }).join("");
+  }
+
+  function renderAll(animate){
+    applyTheme();
+    syncDeck();
+    syncSeg();
+    renderVars();
+    renderHero(animate);
+  }
+
+  /* ── 이벤트: 덱 ───────────────────────────────────── */
+  deck.addEventListener("click", function(e){
+    var btn = e.target.closest(".scene");
+    if (!btn) return;
+    var i = Number(btn.dataset.i);
+    if (i === state.scene) return;
+    state.scene = i;
+    state.varIdx = 0;
+    renderAll(true);
+  });
+
+  /* ── 이벤트: 세그먼트 ─────────────────────────────── */
+  $("#segRel").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-v]");
+    if (!btn || btn.dataset.v === state.rel) return;
+    state.rel = btn.dataset.v;
+    state.varIdx = 0;
+    renderAll(true);
+  });
+  $("#segTone").addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-v]");
+    if (!btn || btn.dataset.v === state.tone) return;
+    state.tone = btn.dataset.v;
+    state.varIdx = 0;
+    renderAll(true);
+  });
+
+  /* ── 방향키 로빙 (라디오 그룹 접근성) ─────────────── */
+  function roving(group, selector){
+    group.addEventListener("keydown", function(e){
+      var keys = ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"];
+      if (keys.indexOf(e.key) === -1) return;
+      var items = Array.prototype.slice.call(group.querySelectorAll(selector));
+      if (!items.length) return;
+      var cur = items.indexOf(document.activeElement);
+      if (cur === -1) cur = items.findIndex(function(b){ return b.getAttribute("aria-checked") === "true" || b.getAttribute("aria-pressed") === "true"; });
+      if (cur === -1) cur = 0;
+      var isGrid = group.classList.contains("seg-grid") && items.length === 4;
+      var dir;
+      if (isGrid && (e.key === "ArrowUp" || e.key === "ArrowDown")){ dir = (e.key === "ArrowDown") ? 2 : -2; }
+      else { dir = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : -1; }
+      var nxt = (cur + dir + items.length) % items.length;
+      e.preventDefault();
+      items[nxt].focus();
+      items[nxt].click();
+    });
+  }
+  roving(deck, ".scene");
+  roving($("#segRel"), "button[data-v]");
+  roving($("#segTone"), "button[data-v]");
+  roving(varsEl, ".var");
+
+  /* ── 이벤트: 변주 선택 ────────────────────────────── */
+  varsEl.addEventListener("click", function(e){
+    var btn = e.target.closest(".var");
+    if (!btn) return;
+    var i = Number(btn.dataset.i);
+    if (i === state.varIdx) return;
+    state.varIdx = i;
+    renderVars();
+    renderHero(true);
+  });
+
+  /* ── 복사 & 토스트 ────────────────────────────────── */
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2000);
+  }
+  function copyText(text, okMsg){
+    function fallback(){
+      var ok = false;
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch (err) { ok = false; }
+      return ok;
+    }
+    function done(ok){
+      if (ok) toast(okMsg);
+      else toast("복사가 안 됐어요. 길게 눌러 직접 복사해 주세요.");
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(fallback()); });
+    } else {
+      done(fallback());
+    }
+  }
+  $("#copyBtn").addEventListener("click", function(){
+    copyText(current().v.t, "복사했어요 · 이 온도 그대로 전해 보세요");
+  });
+
+  /* ── 훅: 같은 말, 당신은 어느 온도? ───────────────── */
+  var quizWrap = $("#quizWrap"), resultWrap = $("#resultWrap");
+  var qText = $("#qText"), qOpts = $("#qOpts"), qDots = $("#qDots"), qCount = $("#qCount");
+
+  function loadSaved(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (d && typeof d.soft === "number" && d.soft >= 0 && d.soft <= 3) return d;
+    } catch (e) {}
+    return null;
+  }
+  function saveSaved(soft){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ soft: soft })); } catch (e) {}
+  }
+  function clearSaved(){
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  }
+
+  function renderQuiz(){
+    var q = QUIZ[quizState.step];
+    qText.textContent = q.q;
+    qCount.textContent = (quizState.step + 1) + " / 3";
+    var dots = qDots.querySelectorAll("i");
+    for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i < quizState.step);
+    qOpts.innerHTML =
+      '<button class="opt" type="button" data-c="soft"><span class="opt-tag">부드럽게</span><span class="opt-text">' + esc(q.soft) + '</span></button>' +
+      '<button class="opt" type="button" data-c="clear"><span class="opt-tag">분명하게</span><span class="opt-text">' + esc(q.clear) + '</span></button>';
+    quizWrap.hidden = false;
+    resultWrap.hidden = true;
+  }
+
+  function renderResult(soft, isSaved){
+    var r = RESULTS[soft];
+    var shareText = "같은 말, 당신은 어느 온도?\n제 기본 온도는 " + r.deg + " · " + r.name + " — " + r.line;
+    var pct = Math.round(soft / 3 * 100);
+    resultWrap.innerHTML =
+      '<div class="res">' +
+        '<span class="res-cap">' + (isSaved ? "지난번에 잰 당신의 온도" : "오늘 잰 당신의 온도") + '</span>' +
+        '<div class="res-main"><span class="res-deg">' + esc(r.deg) + '</span><span class="res-name">' + esc(r.name) + '</span></div>' +
+        '<p class="res-line">' + esc(r.line) + '</p>' +
+        '<div class="res-tally" aria-label="부드럽게 ' + soft + '문항, 분명하게 ' + (3 - soft) + '문항">' +
+          '<span>부드럽게 ' + soft + '</span>' +
+          '<div class="tally-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+          '<span>분명하게 ' + (3 - soft) + '</span>' +
+        '</div>' +
+        '<div class="res-actions">' +
+          '<button class="copy-btn" id="copyRes" type="button">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.6"/><path d="M5 15V6.6A2.6 2.6 0 0 1 7.6 4H15"/></svg>' +
+            '결과 복사' +
+          '</button>' +
+          '<button class="ghost-btn" id="retryQuiz" type="button">다시 재기</button>' +
+        '</div>' +
+      '</div>';
+    quizWrap.hidden = true;
+    resultWrap.hidden = false;
+    $("#copyRes").addEventListener("click", function(){
+      copyText(shareText, "결과를 복사했어요");
+    });
+    $("#retryQuiz").addEventListener("click", function(){
+      clearSaved();
+      quizState.step = 0; quizState.soft = 0; quizState.saved = null;
+      renderQuiz();
+    });
+  }
+
+  qOpts.addEventListener("click", function(e){
+    var btn = e.target.closest(".opt");
+    if (!btn) return;
+    if (btn.dataset.c === "soft") quizState.soft += 1;
+    quizState.step += 1;
+    if (quizState.step >= QUIZ.length){
+      var soft = quizState.soft;
+      saveSaved(soft);
+      quizState.saved = soft;
+      renderResult(soft, false);
+    } else {
+      renderQuiz();
+    }
+  });
+
+  /* ── 시작 ────────────────────────────────────────── */
+  renderDeck();
+  renderAll(false);
+
+  var saved = loadSaved();
+  if (saved !== null && saved !== undefined){
+    quizState.saved = saved.soft;
+    renderResult(saved.soft, true);
+  } else {
+    renderQuiz();
+  }
+})();
+</script>
+</body>
+</html>
